@@ -1,0 +1,160 @@
+-- SKIBIDI TOILET 🚽 | BY GILBERT --
+-- MINIMIZE SYSTEM | DARK LUXURY RED | GODFATHER EDITION --
+
+local Player = game.Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+
+-- CLEANUP OLD GUI
+if PlayerGui:FindFirstChild("SKIBIDI_GILBERT_TOPBAR") then PlayerGui.SKIBIDI_GILBERT_TOPBAR:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SKIBIDI_GILBERT_TOPBAR"; ScreenGui.Parent = PlayerGui
+
+-- TOP BAR FRAME (Kaya di foto Opixx)
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(0, 310, 0, 40); TopBar.Position = UDim2.new(0.5, -155, 0.1, 0)
+TopBar.BackgroundColor3 = Color3.fromRGB(5, 5, 5); TopBar.Active = true; TopBar.Draggable = true; TopBar.Parent = ScreenGui
+Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
+
+local TStroke = Instance.new("UIStroke")
+TStroke.Thickness = 2; TStroke.Color = Color3.fromRGB(200, 0, 0); TStroke.Parent = TopBar
+
+local Title = Instance.new("TextLabel")
+Title.Text = "SKIBIDI TOILET 🚽 | BY GILBERT"; Title.Size = UDim2.new(0.8, 0, 1, 0); Title.Position = UDim2.new(0.05, 0, 0, 0)
+Title.BackgroundTransparency = 1; Title.TextColor3 = Color3.new(1, 1, 1); Title.Font = Enum.Font.GothamBold; Title.TextSize = 14; Title.TextXAlignment = Enum.TextXAlignment.Left; Title.Parent = TopBar
+
+-- TOMBOL MINIMIZE / MAXIMIZE (Tanda "-")
+local MinBtn = Instance.new("TextButton")
+MinBtn.Text = "-"; MinBtn.Size = UDim2.new(0, 30, 0, 30); MinBtn.Position = UDim2.new(0.88, 0, 0.12, 0)
+MinBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20); MinBtn.TextColor3 = Color3.new(1, 1, 1); MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 20; MinBtn.Parent = TopBar
+Instance.new("UICorner", MinBtn)
+
+-- MAIN CONTENT (Panel Bawahnya)
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(1, 0, 0, 440); Main.Position = UDim2.new(0, 0, 1, 5)
+Main.BackgroundColor3 = Color3.fromRGB(5, 5, 5); Main.Parent = TopBar; Main.ClipsDescendants = true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+local MStroke = Instance.new("UIStroke")
+MStroke.Thickness = 2; MStroke.Color = Color3.fromRGB(80, 0, 0); MStroke.Parent = Main
+
+-- SCROLLING FRAME
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Size = UDim2.new(0.9, 0, 0.95, 0); Scroll.Position = UDim2.new(0.05, 0, 0.025, 0)
+Scroll.BackgroundTransparency = 1; Scroll.ScrollBarThickness = 0; Scroll.CanvasSize = UDim2.new(0, 0, 2, 0); Scroll.Parent = Main
+Instance.new("UIListLayout", Scroll).Padding = UDim.new(0, 10)
+
+-- FUNGSI MINIMIZE (INILAH RAHASIANYA, BOSS)
+local isMinimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        Main.Visible = false
+        MinBtn.Text = "+" -- Ganti jadi tambah pas sembunyi
+        TopBar:TweenSize(UDim2.new(0, 310, 0, 40), "Out", "Quart", 0.3, true)
+    else
+        Main.Visible = true
+        MinBtn.Text = "-" -- Balik jadi kurang pas buka
+        TopBar:TweenSize(UDim2.new(0, 310, 0, 40), "Out", "Quart", 0.3, true)
+    end
+end)
+
+-- SISTEM PULSE (WARNA GERAK)
+coroutine.wrap(function()
+    while true do
+        local intensity = 0.4 + (math.sin(tick() * 4) * 0.6)
+        TStroke.Color = Color3.fromHSV(0, 1, intensity)
+        task.wait(0.05)
+    end
+end)()
+
+-- STATES & SETTINGS
+_G.OrbitRadius = 12; _G.OrbitSpeed = 6
+local ActiveModes = {ORBIT = false, CAGE = false, GLITCH = false, TOOL_DOMAIN = false}
+local currentTarget = nil
+local DomainID = "rbxassetid://103590461924679"; local DomainSound = nil
+
+-- UI ELEMENTS (INPUT, SLIDER, TOGGLE)
+local TargetInput = Instance.new("TextBox")
+TargetInput.PlaceholderText = "TARGET NAME..."; TargetInput.Size = UDim2.new(0.95, 0, 0, 40); TargetInput.BackgroundColor3 = Color3.fromRGB(15, 0, 0); TargetInput.TextColor3 = Color3.new(1, 1, 1); TargetInput.Font = Enum.Font.GothamSemibold; TargetInput.Parent = Scroll
+Instance.new("UICorner", TargetInput); Instance.new("UIStroke", TargetInput).Color = Color3.fromRGB(80, 0, 0)
+
+local function createSlider(text, varName, min, max)
+    local F = Instance.new("Frame"); F.Size = UDim2.new(0.95, 0, 0, 40); F.BackgroundTransparency = 1; F.Parent = Scroll
+    local L = Instance.new("TextLabel"); L.Text = text .. ": " .. _G[varName]; L.Size = UDim2.new(0.5, 0, 1, 0); L.TextColor3 = Color3.new(1, 1, 1); L.BackgroundTransparency = 1; L.Font = Enum.Font.GothamSemibold; L.Parent = F
+    local function update(val) _G[varName] = math.clamp(_G[varName] + val, min, max); L.Text = text .. ": " .. _G[varName] end
+    local M = Instance.new("TextButton"); M.Text = "-"; M.Size = UDim2.new(0, 30, 0, 30); M.Position = UDim2.new(0.6, 0, 0.1, 0); M.BackgroundColor3 = Color3.fromRGB(40, 0, 0); M.TextColor3 = Color3.new(1, 1, 1); M.Parent = F; Instance.new("UICorner", M)
+    local P = Instance.new("TextButton"); P.Text = "+"; P.Size = UDim2.new(0, 30, 0, 30); P.Position = UDim2.new(0.8, 0, 0.1, 0); P.BackgroundColor3 = Color3.fromRGB(80, 0, 0); P.TextColor3 = Color3.new(1, 1, 1); P.Parent = F; Instance.new("UICorner", P)
+    M.MouseButton1Click:Connect(function() update(-1) end); P.MouseButton1Click:Connect(function() update(1) end)
+end
+createSlider("RADIUS", "OrbitRadius", 1, 100); createSlider("SPEED", "OrbitSpeed", 0, 100)
+
+local function createToggle(name, modeKey)
+    local B = Instance.new("TextButton")
+    B.Text = name.." [OFF]"; B.Size = UDim2.new(0.95, 0, 0, 45); B.BackgroundColor3 = Color3.fromRGB(20, 20, 20); B.TextColor3 = Color3.fromRGB(150, 150, 150); B.Font = Enum.Font.GothamBold; B.Parent = Scroll; Instance.new("UICorner", B)
+    local BS = Instance.new("UIStroke"); BS.Thickness = 1.5; BS.Color = Color3.fromRGB(40, 40, 40); BS.Parent = B
+    B.MouseButton1Click:Connect(function()
+        local newState = not ActiveModes[modeKey]; for k, _ in pairs(ActiveModes) do ActiveModes[k] = false end
+        for _, obj in pairs(Scroll:GetChildren()) do if obj:IsA("TextButton") and obj.Text:find("%[") then obj.Text = obj.Text:gsub("%[.*%]", "[OFF]"); obj.BackgroundColor3 = Color3.fromRGB(20, 20, 20); obj.UIStroke.Color = Color3.fromRGB(40, 40, 40) end end
+        if newState then
+            for _, p in pairs(game.Players:GetPlayers()) do if p.Name:lower():find(TargetInput.Text:lower()) or p.DisplayName:lower():find(TargetInput.Text:lower()) then currentTarget = p; break end end
+            if currentTarget then ActiveModes[modeKey] = true; B.Text = name.." [ACTIVE]"; B.BackgroundColor3 = Color3.fromRGB(60, 0, 0); B.TextColor3 = Color3.new(1, 1, 1); BS.Color = Color3.new(1,0,0) end
+        end
+    end)
+end
+createToggle("ORBIT TARGET", "ORBIT"); createToggle("CAGE TARGET", "CAGE"); createToggle("GLITCH KILL", "GLITCH")
+
+-- REMOTES & CORE LOOP
+local function getPropRemotes()
+    local remotes = {}
+    for _, v in pairs(workspace:GetDescendants()) do if v:IsA("RemoteFunction") and v.Name == "SetCurrentCFrame" then table.insert(remotes, v) end end
+    return remotes
+end
+
+RunService.Heartbeat:Connect(function()
+    local mode = nil; for m, active in pairs(ActiveModes) do if active then mode = m; break end end
+    if not mode then return end
+    local targetChar = (mode == "TOOL_DOMAIN") and Player.Character or (currentTarget and currentTarget.Character)
+    if not targetChar or not targetChar:FindFirstChild("HumanoidRootPart") then return end
+    local root = targetChar.HumanoidRootPart; local remotes = getPropRemotes()
+    for i, remote in pairs(remotes) do
+        task.spawn(function()
+            local seat = remote.Parent:FindFirstChildOfClass("VehicleSeat") or remote.Parent:FindFirstChildOfClass("Seat")
+            if seat and seat.Occupant then remote:InvokeServer(CFrame.new(0, -99999, 0)) return end
+            local finalCF = nil
+            if mode == "ORBIT" then
+                local angle = (i / #remotes) * math.pi * 2 + (tick() * _G.OrbitSpeed)
+                finalCF = CFrame.new(root.Position) * CFrame.new(math.cos(angle) * _G.OrbitRadius, 1, math.sin(angle) * _G.OrbitRadius)
+            elseif mode == "CAGE" then
+                local w, h = 6.8, -2.8
+                local cage = {CFrame.new(0,-3.2,0)*CFrame.Angles(1.57,0,0), CFrame.new(0,6.5,0)*CFrame.Angles(1.57,0,0), CFrame.new(-w,h,0)*CFrame.Angles(0,1.57,0), CFrame.new(w,h,0)*CFrame.Angles(0,1.57,0), CFrame.new(0,h,w), CFrame.new(0,h,-w)}
+                finalCF = root.CFrame * cage[(i % #cage) + 1]
+            elseif mode == "GLITCH" then
+                finalCF = root.CFrame * CFrame.new(math.random(-3,3), math.random(-2,2), math.random(-3,3)) * CFrame.Angles(math.rad(math.random(360)), math.rad(math.random(360)), math.rad(math.random(360)))
+            elseif mode == "TOOL_DOMAIN" then
+                local t = tick(); local phi = math.acos(-1 + (2 * i) / #remotes); local theta = math.sqrt(#remotes * math.pi) * phi + (t * 8)
+                local dist = 13 + math.sin(t * 5 + i) * 3; finalCF = root.CFrame * CFrame.new(math.cos(theta)*math.sin(phi)*dist, math.sin(theta)*math.sin(phi)*dist, math.cos(phi)*dist) * CFrame.Angles(math.random(),math.random(),math.random())
+            end
+            if finalCF then remote:InvokeServer(finalCF) end
+        end)
+    end
+end)
+
+-- PERMANENT TOOLS
+local function giveTools()
+    local Backpack = Player:WaitForChild("Backpack")
+    local function makeTool(name) if Backpack:FindFirstChild(name) or (Player.Character and Player.Character:FindFirstChild(name)) then return end; local T = Instance.new("Tool"); T.Name = name; T.RequiresHandle = false; T.Parent = Backpack; return T end
+    local Dismantle = makeTool("GILBERT DISMANTLE"); local Domain = makeTool("GILBERT DOMAIN"); local StopAll = makeTool("STOP ALL")
+    Dismantle.Activated:Connect(function()
+        local root = Player.Character and Player.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return end; local remotes = getPropRemotes()
+        for step = 1, 20 do for i, remote in pairs(remotes) do task.spawn(function() local seat = remote.Parent:FindFirstChildOfClass("VehicleSeat") or remote.Parent:FindFirstChildOfClass("Seat")
+            if seat and seat.Occupant then remote:InvokeServer(CFrame.new(0, -99999, 0)) else remote:InvokeServer(root.CFrame * CFrame.new((i%10)-5, math.random(-2,2), -5 - (step*2.5)) * CFrame.Angles(math.random(),math.random(),math.random())) end end) end task.wait(0.02) end
+    end)
+    Domain.Activated:Connect(function() ActiveModes.TOOL_DOMAIN = true; if DomainSound then DomainSound:Destroy() end; DomainSound = Instance.new("Sound", SoundService); DomainSound.SoundId = DomainID; DomainSound.Volume = 5; DomainSound:Play() end)
+    StopAll.Activated:Connect(function() for k, _ in pairs(ActiveModes) do ActiveModes[k] = false end; if DomainSound then DomainSound:Stop() end end)
+end
+Player.CharacterAdded:Connect(function() task.wait(1.5); giveTools() end); giveTools()
+
+print("SKIBIDI TOILET | BY GILBERT: TOP BAR LOADED! 😈🔥")
